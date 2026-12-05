@@ -218,3 +218,40 @@ code snippets to OpenAI and may incur API charges. Unit tests use a mocked
 provider and consume no API credits. The API is for local development only;
 production use requires authentication, per-user quotas, stronger secret
 redaction, repository isolation and cost monitoring.
+
+## Ask CodeDNA (Phase 13)
+
+`POST /api/v1/repositories/ask` offers stateless Q&A **about changes between two
+Git revisions**, not unrestricted retrieval of an entire repository. The backend
+sends bounded changed-symbol excerpts and selected callers with best-effort
+secret masking. Only explicitly opted-in requests may call OpenAI.
+
+Example request:
+
+```json
+{
+  "repository": "ai-review-demo",
+  "base_revision": "HEAD~1",
+  "target_revision": "HEAD",
+  "question": "What might break in login after get_user changed?",
+  "history": [],
+  "confirm_external_processing": true
+}
+```
+
+A response contains `status` (`supported` or `insufficient_evidence`),
+`answer`, exact evidence `citations` including Git revisions and source line
+spans, `limitations`, `suggested_questions`, and a warning. Citations are
+validated against source excerpts, but factual interpretation is NOT guaranteed.
+
+For a follow-up question, send earlier Q&A messages in `history`, alternating
+`user` and `assistant` roles; a maximum of 3 complete pairs is supported. The
+server does not store chat transcripts. The previous messages are untrusted
+client-provided data, not privileged instructions.
+
+Launch Uvicorn from the same terminal holding `CODEDNA_AI_ENABLED=1`, a **new
+non-exposed** `OPENAI_API_KEY`, and `SSL_CERT_FILE` if required on macOS.
+Each actual provider request may incur API charges. Unit tests use mocked
+responses and consume no API credits. This endpoint is for local development;
+public deployment requires authentication, quotas, rate limiting, stronger
+secret scanning, and repository-access boundaries.
