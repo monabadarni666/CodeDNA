@@ -9,6 +9,7 @@ from app.api.routes.repositories import (
 )
 from app.api.routes.repository_graphs import router as repository_graphs_router
 from app.api.routes.risk_scoring import router as risk_scoring_router
+from app.api.routes.unified_analysis import router as unified_analysis_router
 from app.core.config import (
     APP_DESCRIPTION,
     APP_NAME,
@@ -54,6 +55,11 @@ app.include_router(
 
 app.include_router(
     risk_scoring_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    unified_analysis_router,
     prefix="/api/v1",
 )
 

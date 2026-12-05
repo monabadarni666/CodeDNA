@@ -93,3 +93,26 @@ python -m ruff check app tests
 CodeDNA is being developed incrementally.
 Each feature will be implemented and tested before
 being marked as complete.
+
+## Unified Change Analysis (Phase 7)
+
+Endpoint: POST /api/v1/repositories/full-analysis
+
+Request fields:
+- repository: local repository name
+- base_revision: base Git commit
+- target_revision: target Git commit
+
+Response includes:
+- Changed files and Git statuses
+- Changed Python functions and methods
+- Direct and indirect impact candidates
+- Explainable risk scores
+- Summary counts and analysis limitations
+
+Limitations:
+- Static Python analysis only
+- Dynamic dependencies may be missed
+- Module-level changes are not individually scored
+- Maximum 200 changed files per comparison
+- Risk scores are not probabilities of defects
