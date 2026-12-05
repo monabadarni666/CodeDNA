@@ -129,3 +129,27 @@ The unified analysis API includes:
 
 These are initial safeguards, not a complete
 production security or resource isolation system.
+
+## Public GitHub Import (Phase 9)
+
+Import a small public GitHub repository without checking out its files.
+The Git history is kept locally under the ignored workspaces directory.
+
+Endpoints:
+- POST /api/v1/github/import (repository_url)
+- GET /api/v1/github/repositories/{repository}/commits
+- POST /api/v1/repositories/full-analysis
+
+How to use:
+1. Import https://github.com/OWNER/REPO.
+2. Select two returned commit SHA values (base older, target newer).
+3. Call full-analysis with the returned local repository name and SHA values.
+
+Restrictions:
+- Public GitHub HTTPS repositories only; no credentials or private repos
+- Approximate GitHub API size <= 10000 KB; downloaded clone <= 50 MiB
+- Shallow history: up to 25 commits on the default branch
+- Git clone uses --no-checkout and does not run repository code
+- Existing imports are reused; refresh is not implemented yet
+- API metadata checks use unauthenticated GitHub requests and can be rate limited
+- Initial local-demo safeguard only; not ready for public deployment
