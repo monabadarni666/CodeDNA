@@ -153,3 +153,20 @@ Restrictions:
 - Existing imports are reused; refresh is not implemented yet
 - API metadata checks use unauthenticated GitHub requests and can be rate limited
 - Initial local-demo safeguard only; not ready for public deployment
+
+## AI Context Engine (Phase 10)
+
+POST /api/v1/repositories/ai-context
+
+Inputs: repository, base_revision, target_revision.
+
+Provides bounded, line-attributed evidence from immutable Git commits,
+risk-ranked changed symbols, caller references and analysis limitations.
+
+- Python-only, static-analysis-based evidence
+- At most 8 changed symbols; excerpts limited to 24 lines each
+- Global context excerpt budget 12,000 characters
+- Best-effort masking of simple hard-coded credentials; NOT guaranteed DLP
+- Input repository code is untrusted data (prompt-injection risk)
+- No LLM call or external code upload in this phase
+- Do not expose source context endpoints publicly without authorization
