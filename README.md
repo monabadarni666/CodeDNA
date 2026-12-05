@@ -170,3 +170,30 @@ risk-ranked changed symbols, caller references and analysis limitations.
 - Input repository code is untrusted data (prompt-injection risk)
 - No LLM call or external code upload in this phase
 - Do not expose source context endpoints publicly without authorization
+
+## AI Code Review (Phase 11)
+
+`POST /api/v1/repositories/ai-review` sends bounded code evidence to OpenAI
+**only** when the server is explicitly enabled, has a configured API key, and the
+request sets `confirm_external_processing: true`.
+
+Local development (do not put the key in the repository):
+- Set environment variable `OPENAI_API_KEY` to your own API key.
+- Set `CODEDNA_AI_ENABLED=1` to permit external AI calls.
+- Optional: `CODEDNA_AI_MODEL=gpt-4.1-mini` (default model).
+
+Example request body:
+
+    {"repository":"demo-project", "base_revision":"HEAD~1",
+     "target_revision":"HEAD", "confirm_external_processing":true}
+
+The JSON response contains `summary`, `findings` with validated evidence IDs,
+`test_recommendation`, `overall_recommendation`, and a warning. Reviews use
+OpenAI Responses API Structured Outputs, with `store: false` and an output cap.
+
+Security: Phase 10 masking is best-effort; it does not prevent all data leaks.
+Only analyze code that you are allowed to share with the model provider. This
+endpoint is intended for **local development only** until user authentication,
+request quotas, budget controls, audit logging without source/keys, and isolation
+of external repositories are implemented. AI-generated findings are hypotheses,
+not verified defects. Tests mock the provider and never spend API credits.

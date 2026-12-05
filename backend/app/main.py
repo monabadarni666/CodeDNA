@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routes.ai_context import router as ai_context_router
+from app.api.routes.ai_review import router as ai_review_router
 from app.api.routes.analysis import router as analysis_router
 from app.api.routes.git_impact import router as git_impact_router
 from app.api.routes.github_import import router as github_import_router
@@ -72,6 +73,11 @@ app.include_router(
 
 app.include_router(
     ai_context_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    ai_review_router,
     prefix="/api/v1",
 )
 
