@@ -197,3 +197,24 @@ endpoint is intended for **local development only** until user authentication,
 request quotas, budget controls, audit logging without source/keys, and isolation
 of external repositories are implemented. AI-generated findings are hypotheses,
 not verified defects. Tests mock the provider and never spend API credits.
+
+## AI Test Draft Generation (Phase 12)
+
+Endpoint: `POST /api/v1/repositories/ai-tests`
+
+Example body (the repo must exist under local workspaces):
+
+    {"repository": "ai-review-demo", "base_revision": "HEAD~1",
+     "target_revision": "HEAD", "confirm_external_processing": true}
+
+Returns up to three evidence-grounded **draft** pytest snippets, assumptions,
+references to existing evidence IDs, and syntax-validation status. Drafts are
+never imported, executed, or written into analyzed repositories. Syntax-valid
+code is not necessarily safe, correct, or runnable without modifications.
+
+Set `CODEDNA_AI_ENABLED=1`, `OPENAI_API_KEY` and, if necessary on your Mac,
+`SSL_CERT_FILE` in the shell launching Uvicorn. A confirmed request sends
+code snippets to OpenAI and may incur API charges. Unit tests use a mocked
+provider and consume no API credits. The API is for local development only;
+production use requires authentication, per-user quotas, stronger secret
+redaction, repository isolation and cost monitoring.
