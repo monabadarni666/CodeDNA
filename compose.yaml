@@ -1,0 +1,32 @@
+name: codedna
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      CODEDNA_PUBLIC_MODE: "0"
+      CODEDNA_AI_ENABLED: "0"
+    volumes:
+      - codedna_workspaces:/app/workspaces
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        VITE_CODEDNA_REQUIRE_LOGIN: "false"
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
+volumes:
+  codedna_workspaces:

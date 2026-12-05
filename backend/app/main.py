@@ -20,6 +20,7 @@ from app.core.config import (
     APP_NAME,
     APP_VERSION,
 )
+from app.core.deployment_security import DeploymentSecurityMiddleware
 
 app = FastAPI(
     title=APP_NAME,
@@ -99,3 +100,7 @@ def root() -> dict[str, str]:
         "message": "Welcome to CodeDNA API",
         "version": APP_VERSION,
     }
+
+
+# Phase 15: public mode fails closed without strong credentials.
+app.add_middleware(DeploymentSecurityMiddleware)

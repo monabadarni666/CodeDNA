@@ -255,3 +255,11 @@ Each actual provider request may incur API charges. Unit tests use mocked
 responses and consume no API credits. This endpoint is for local development;
 public deployment requires authentication, quotas, rate limiting, stronger
 secret scanning, and repository-access boundaries.
+
+
+## Phase 15 — Private deployment and security
+
+- Private Docker preview at `http://127.0.0.1:8080` with AI disabled by default.
+- Public server template requires Basic auth and HTTPS; AI off by default.
+- CI checks Python, React, dependencies and accidental key patterns.
+- **See `deploy/PHASE15_GUIDE.md` before exposing the application publicly.**

@@ -1,0 +1,32 @@
+# Always combine with the base compose file. Requires a server, DNS and .env.
+services:
+  api:
+    environment:
+      CODEDNA_PUBLIC_MODE: "1"
+      CODEDNA_ACCESS_USER: ${CODEDNA_ACCESS_USER:?Set CODEDNA_ACCESS_USER in .env}
+      CODEDNA_ACCESS_PASSWORD: ${CODEDNA_ACCESS_PASSWORD:?Set CODEDNA_ACCESS_PASSWORD in .env}
+      CODEDNA_PUBLIC_AI_ENABLED: ${CODEDNA_PUBLIC_AI_ENABLED:-0}
+      CODEDNA_PUBLIC_AI_REQUESTS_PER_HOUR: ${CODEDNA_PUBLIC_AI_REQUESTS_PER_HOUR:-5}
+      CODEDNA_AI_ENABLED: ${CODEDNA_AI_ENABLED:-0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  frontend:
+    build:
+      args:
+        VITE_CODEDNA_REQUIRE_LOGIN: "true"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      CODEDNA_DOMAIN: ${CODEDNA_DOMAIN:?Set CODEDNA_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

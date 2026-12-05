@@ -1,3 +1,4 @@
+import { sessionAuthHeaders } from './sessionAuth'
 import type { AIReview, AskResult, ChatMessage, DependencyGraph, FullAnalysis, GitHubCommits, GitHubImport, Health, TestDrafts } from './types'
 
 export type Revisions = { repository: string; base_revision: string; target_revision: string }
@@ -19,7 +20,8 @@ export async function requestJson<T>(path: string, data?: unknown, timeout = 450
   try {
     const res = await fetch(`${API}${path}`, {
       method: data === undefined ? 'GET' : 'POST',
-      ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
+      headers: { ...sessionAuthHeaders(), ...(data === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
       signal: controller.signal,
     })
     let payload: unknown
