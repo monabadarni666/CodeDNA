@@ -200,112 +200,111 @@ def analyze_git_change_impact(
 
     with TemporaryDirectory(
         prefix="codedna-base-"
-    ) as base_directory:
-        with TemporaryDirectory(
-            prefix="codedna-target-"
-        ) as target_directory:
-            base_path = Path(base_directory)
-            target_path = Path(target_directory)
+    ) as base_directory, TemporaryDirectory(
+        prefix="codedna-target-"
+    ) as target_directory:
+        base_path = Path(base_directory)
+        target_path = Path(target_directory)
 
-            _materialize_git_python_tree(
-                root,
-                base,
-                base_path,
+        _materialize_git_python_tree(
+            root,
+            base,
+            base_path,
+        )
+
+        _materialize_git_python_tree(
+            root,
+            target,
+            target_path,
+        )
+
+        base_graph = (
+            build_repository_dependency_graph(
+                base_path
             )
+        )
 
-            _materialize_git_python_tree(
-                root,
-                target,
-                target_path,
+        target_graph = (
+            build_repository_dependency_graph(
+                target_path
             )
+        )
 
-            base_graph = (
-                build_repository_dependency_graph(
-                    base_path
-                )
-            )
+        impacts: list[SymbolImpact] = []
 
-            target_graph = (
-                build_repository_dependency_graph(
-                    target_path
-                )
-            )
+        for symbol in changed_symbols:
+            direct: set[str] = set()
+            indirect: set[str] = set()
 
-            impacts: list[SymbolImpact] = []
+            matched = False
 
-            for symbol in changed_symbols:
-                direct: set[str] = set()
-                indirect: set[str] = set()
+            versions = []
 
-                matched = False
-
-                versions = []
-
-                if symbol.change_type != "added":
-                    versions.append(
-                        (
-                            base_graph,
-                            symbol.old_path,
-                        )
+            if symbol.change_type != "added":
+                versions.append(
+                    (
+                        base_graph,
+                        symbol.old_path,
                     )
-
-                if symbol.change_type != "deleted":
-                    versions.append(
-                        (
-                            target_graph,
-                            symbol.new_path,
-                        )
-                    )
-
-                for graph, relative_path in versions:
-                    if relative_path is None:
-                        continue
-
-                    node_id = (
-                        f"{relative_path}::"
-                        f"{symbol.qualified_name}"
-                    )
-
-                    if node_id not in graph:
-                        continue
-
-                    matched = True
-
-                    impact = find_impact_candidates(
-                        graph,
-                        node_id,
-                    )
-
-                    direct.update(
-                        impact.direct_callers
-                    )
-
-                    indirect.update(
-                        impact.indirect_callers
-                    )
-
-                indirect.difference_update(
-                    direct
                 )
 
-                impacts.append(
-                    SymbolImpact(
-                        old_path=symbol.old_path,
-                        new_path=symbol.new_path,
-                        qualified_name=(
-                            symbol.qualified_name
-                        ),
-                        kind=symbol.kind,
-                        change_type=(
-                            symbol.change_type
-                        ),
-                        graph_matched=matched,
-                        direct_callers=sorted(direct),
-                        indirect_callers=sorted(
-                            indirect
-                        ),
+            if symbol.change_type != "deleted":
+                versions.append(
+                    (
+                        target_graph,
+                        symbol.new_path,
                     )
                 )
+
+            for graph, relative_path in versions:
+                if relative_path is None:
+                    continue
+
+                node_id = (
+                    f"{relative_path}::"
+                    f"{symbol.qualified_name}"
+                )
+
+                if node_id not in graph:
+                    continue
+
+                matched = True
+
+                impact = find_impact_candidates(
+                    graph,
+                    node_id,
+                )
+
+                direct.update(
+                    impact.direct_callers
+                )
+
+                indirect.update(
+                    impact.indirect_callers
+                )
+
+            indirect.difference_update(
+                direct
+            )
+
+            impacts.append(
+                SymbolImpact(
+                    old_path=symbol.old_path,
+                    new_path=symbol.new_path,
+                    qualified_name=(
+                        symbol.qualified_name
+                    ),
+                    kind=symbol.kind,
+                    change_type=(
+                        symbol.change_type
+                    ),
+                    graph_matched=matched,
+                    direct_callers=sorted(direct),
+                    indirect_callers=sorted(
+                        indirect
+                    ),
+                )
+            )
 
     return GitImpactReport(
         base_commit=base,
