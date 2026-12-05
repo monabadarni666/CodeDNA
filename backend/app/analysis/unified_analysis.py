@@ -7,6 +7,7 @@ from app.analysis.git_change_impact import (
 from app.analysis.git_diff_analyzer import (
     GitDiffError,
     GitFileChange,
+    _revision_hash,
     list_changed_files,
 )
 from app.analysis.risk_scoring import (
@@ -32,10 +33,22 @@ def analyze_repository_changes(
 ) -> UnifiedAnalysisReport:
     root = Path(repository_root).expanduser()
 
-    file_changes = list_changed_files(
+    # Resolve mutable Git references once.
+    # All following operations use fixed commit IDs.
+    base_commit = _revision_hash(
         root,
         base_revision,
+    )
+
+    target_commit = _revision_hash(
+        root,
         target_revision,
+    )
+
+    file_changes = list_changed_files(
+        root,
+        base_commit,
+        target_commit,
     )
 
     if len(file_changes) > MAX_CHANGED_FILES:
@@ -45,8 +58,8 @@ def analyze_repository_changes(
 
     impact_report = analyze_git_change_impact(
         root,
-        base_revision,
-        target_revision,
+        base_commit,
+        target_commit,
     )
 
     risk_report = rank_change_risks(

@@ -116,3 +116,16 @@ Limitations:
 - Module-level changes are not individually scored
 - Maximum 200 changed files per comparison
 - Risk scores are not probabilities of defects
+
+## Backend Analysis Safeguards
+
+The unified analysis API includes:
+- Git revision format validation
+- Fixed commit IDs during each comparison
+- Maximum two concurrent analyses per process
+- HTTP 429 when analysis capacity is exhausted
+- Sanitized Git error responses
+- A maximum of 200 changed files per comparison
+
+These are initial safeguards, not a complete
+production security or resource isolation system.
